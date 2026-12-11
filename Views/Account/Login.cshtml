@@ -1,0 +1,62 @@
+@model PetStoreWeb.Models.LoginViewModel
+@{
+    ViewData["Title"] = "會員登入";
+}
+
+<div class="container py-4" style="max-width: 480px;">
+    <h2 class="mb-3">會員登入</h2>
+
+    <form asp-action="Login" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Account" class="form-label"></label>
+            <input asp-for="Account" class="form-control" placeholder="輸入 Email 或手機號碼" />
+            <span asp-validation-for="Account" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">登入</button>
+    </form>
+
+    @if (ViewBag.UnverifiedUserId != null)
+    {
+        <form asp-action="ResendVerificationCode" method="post" class="mt-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="userId" value="@ViewBag.UnverifiedUserId" />
+            <input type="hidden" name="channel" value="@ViewBag.UnverifiedChannel" />
+            <input type="hidden" name="destination" value="@ViewBag.UnverifiedDestination" />
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button type="submit" class="btn btn-outline-secondary w-100">重新發送驗證碼</button>
+        </form>
+    }
+
+    <hr class="my-4" />
+
+    <form asp-action="ExternalLogin" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="provider" value="Google" />
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <button type="submit" class="btn btn-outline-danger w-100">使用 Google 帳號登入 / 註冊</button>
+    </form>
+
+    <div class="mt-3 text-center">
+        還沒有帳號？<a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">立即註冊</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

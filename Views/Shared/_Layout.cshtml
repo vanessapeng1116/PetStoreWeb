@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - 汪喵選物</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PetStoreWeb.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm mb-3 px-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" style="color: #E67E22;" asp-controller="Home" asp-action="Index">🐾 汪喵選物</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 gap-2">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">品牌介紹</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Product" asp-action="Index">選物商城</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Cart" asp-action="Index">🛒 購物車</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Inventory" asp-action="Index">📦 補貨管理</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-outline-warning btn-sm dropdown-toggle" type="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false" onclick="loadNotifications()">
+                                    🔔 通知 <span id="notifBadge" class="badge bg-danger">0</span>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end p-2" aria-labelledby="notifDropdown" style="min-width: 300px;">
+                                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2 px-2">
+                                        <span class="fw-bold small">未讀通知</span>
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="markAllNotificationsRead(event)">全部標記已讀</button>
+                                    </div>
+                                    <ul class="list-unstyled mb-0" id="notifList">
+                                        <li class="text-muted small px-2">載入中...</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <span class="small text-muted mx-1">@User.Identity.Name</span>
+
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">登出</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-primary btn-sm" asp-controller="Account" asp-action="Login">登入</a>
+                            <a class="btn btn-warning btn-sm text-white" asp-controller="Account" asp-action="Register">註冊</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - 汪喵選物 - <a asp-controller="Home" asp-action="Privacy">隱私權政策</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        function getLayoutCsrfToken() {
+            const el = document.querySelector('input[name="__RequestVerificationToken"]');
+            return el ? el.value : '';
+        }
+
+        async function loadNotifications() {
+            const badge = document.getElementById('notifBadge');
+            const list = document.getElementById('notifList');
+            if (!badge || !list) return;
+
+            try {
+                const res = await fetch('/Notification/GetUnread');
+                if (!res.ok) return;
+                const data = await res.json();
+                badge.textContent = data.length;
+
+                if (data.length === 0) {
+                    list.innerHTML = '<li class="text-muted small px-2 py-1">目前沒有未讀通知</li>';
+                } else {
+                    list.innerHTML = data.map(n => `<li class="dropdown-item small text-wrap border-bottom py-2">${n.message}</li>`).join('');
+                }
+            } catch {
+                // 未登入或尚未有通知時忽略
+            }
+        }
+
+        async function markAllNotificationsRead(event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const token = getLayoutCsrfToken();
+            const res = await fetch('/Notification/MarkAllAsRead', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                }
+            });
+
+            if (res.ok) {
+                await loadNotifications();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadNotifications);
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

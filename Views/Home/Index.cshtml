@@ -1,0 +1,112 @@
+@{
+    ViewData["Title"] = "汪喵選物 - 專為毛孩打造的安心鮮食與生活選品";
+}
+
+<style>
+    body { background-color: #FFFDF7; font-family: 'Noto Sans TC', sans-serif; color: #3D352E; }
+    .btn-warm { background-color: #F39C12; color: white; border: none; border-radius: 999px; padding: 12px 28px; font-weight: 600; }
+    .btn-warm:hover { background-color: #D68910; color: white; }
+    .btn-outline-warm { border: 2px solid #F39C12; color: #D68910; border-radius: 999px; padding: 10px 26px; font-weight: 600; background: white; }
+    .btn-outline-warm:hover { background-color: #FEF5E7; color: #B9770E; }
+    .hero-section {
+        background: linear-gradient(135deg, #FEF5E7 0%, #FFFDF7 65%, #FDEBD0 100%);
+        border-radius: 24px;
+        border: 1px solid #F5E6CC;
+    }
+    .feature-card {
+        border-radius: 18px;
+        border: 1px solid #F5E6CC;
+        background: #FFFFFF;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(230, 126, 34, 0.08);
+    }
+    .badge-soft {
+        background-color: #FDEBD0;
+        color: #D35400;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container my-4">
+    <div class="hero-section p-5 shadow-sm">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge badge-soft rounded-pill px-3 py-2 mb-3">🐶 🐱 嚴選天然無添加．給毛孩最純粹的日常</span>
+                <h1 class="display-5 fw-bold mb-3" style="color: #2C241E;">
+                    用一份挑剔的心，<br />守護毛孩的每一餐與每一天
+                </h1>
+                <p class="lead text-muted mb-4">
+                    「汪喵選物」專注挑選高肉含量無膠主食罐、低溫原肉凍乾與低塵環保豆腐砂。
+                    我們相信，真正好的寵物用品不需要複雜的化學添加，只需要透明的成分與貼心的補貨守護。
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-warm shadow-sm">
+                        🛍️ 進入選物商城逛逛
+                    </a>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-warm">
+                            加入會員享到貨通知
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="p-4 bg-white rounded-4 shadow-sm border" style="border-color: #F5E6CC !important;">
+                    <div class="fs-1 mb-2">🐾 🥣 🐟</div>
+                    <h5 class="fw-bold mb-2">為什麼毛爸媽都選擇汪喵選物？</h5>
+                    <p class="text-muted small mb-3">
+                        從主食營養到居家清潔，每件商品皆經過適口性與成分把關，讓忙碌的你也能輕鬆照顧毛孩。
+                    </p>
+                    <div class="d-flex justify-content-around text-center pt-2 border-top">
+                        <div>
+                            <div class="fw-bold fs-5 text-warning">100%</div>
+                            <div class="small text-muted">無膠無穀配方</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-5 text-warning">即時提醒</div>
+                            <div class="small text-muted">低庫存與補貨通知</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-5 text-warning">安心認證</div>
+                            <div class="small text-muted">會員雙重驗證保護</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-4">
+        <div class="col-md-4">
+            <div class="feature-card p-4 h-100">
+                <div class="fs-2 mb-2">🥩</div>
+                <h5 class="fw-bold">純粹鮮食與原肉凍乾</h5>
+                <p class="text-muted small mb-0">
+                    嚴選人食等級肉源，拒絕人工膠類與誘食劑，保留食材原始營養與香氣，挑嘴貓狗也愛不釋口。
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card p-4 h-100">
+                <div class="fs-2 mb-2">⚠️</div>
+                <h5 class="fw-bold">購物車低庫存貼心預警</h5>
+                <p class="text-muted small mb-0">
+                    加入購物車的商品一旦庫存低於 10 件，系統立即在頁面與通知中心提醒，不怕主食斷糧。
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card p-4 h-100">
+                <div class="fs-2 mb-2">🔔</div>
+                <h5 class="fw-bold">一鍵訂閱缺貨補貨通知</h5>
+                <p class="text-muted small mb-0">
+                    熱門商品暫時售完時，只要登入會員點選「補貨時通知我」，重新上架第一時間主動推播通知。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

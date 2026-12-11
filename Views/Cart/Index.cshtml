@@ -1,0 +1,101 @@
+@model IEnumerable<PetStoreWeb.Models.CartItem>
+@{
+    ViewData["Title"] = "我的購物車";
+    var totalAmount = Model.Sum(item => item.Product.Price * item.Quantity);
+}
+
+<style>
+    body { background-color: #FFFDF7; font-family: 'Noto Sans TC', sans-serif; }
+    .btn-warm { background-color: #F39C12; color: white; border: none; }
+    .btn-warm:hover { background-color: #D68910; color: white; }
+    .cart-card { border-radius: 16px; border: 1px solid #F5E6CC; }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0 fw-bold">🛒 我的購物車</h2>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-sm">← 繼續逛選物商城</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card cart-card p-5 text-center bg-white shadow-sm">
+            <p class="text-muted fs-5 mb-3">購物車目前還是空的喔！</p>
+            <div>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-warm px-4 py-2 rounded-pill">去挑選毛孩用品</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card cart-card p-4 bg-white shadow-sm mb-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>商品</th>
+                            <th>單價</th>
+                            <th>數量</th>
+                            <th>小計</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var subtotal = item.Product.Price * item.Quantity;
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@item.Product.Name</div>
+                                    <span class="badge bg-warning text-dark">@item.Product.Category</span>
+                                    @if (item.Product.Stock < 10)
+                                    {
+                                        <div class="small text-danger mt-1">⚠️ 庫存緊張，目前僅剩 @item.Product.Stock 件，建議盡快結帳</div>
+                                    }
+                                </td>
+                                <td>NT$ @item.Product.Price.ToString("0")</td>
+                                <td>@item.Quantity</td>
+                                <td class="fw-bold text-danger">NT$ @subtotal.ToString("0")</td>
+                                <td class="text-end">
+                                    <form asp-action="Remove" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">移除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center bg-white p-4 rounded-4 border shadow-sm" style="border-color: #F5E6CC !important;">
+            <div>
+                <span class="text-muted">結帳總金額：</span>
+                <span class="fs-3 fw-bold text-danger ms-2">NT$ @totalAmount.ToString("0")</span>
+            </div>
+            <button type="button" class="btn btn-warm btn-lg px-5 rounded-pill" onclick="checkoutCart()">
+                立即結帳
+            </button>
+        </div>
+    }
+</div>
+
+@Html.AntiForgeryToken()
+<script>
+    const cartCsrfToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+    async function checkoutCart() {
+        const res = await fetch('/Cart/Checkout', {
+            method: 'POST',
+            headers: {
+                'RequestVerificationToken': cartCsrfToken
+            }
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (res.ok) {
+            window.location.reload();
+        }
+    }
+</script>

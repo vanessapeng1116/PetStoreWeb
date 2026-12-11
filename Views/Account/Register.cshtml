@@ -1,0 +1,64 @@
+@model PetStoreWeb.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "註冊帳號";
+}
+
+<div class="container py-4" style="max-width: 520px;">
+    <h2 class="mb-3">註冊新帳號</h2>
+    <p class="text-muted small">請至少填寫「電子郵件」或「手機號碼」其中一項，系統將發送 6 位數驗證碼完成驗證。</p>
+
+    <form asp-action="Register" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="DisplayName" class="form-label"></label>
+            <input asp-for="DisplayName" class="form-control" placeholder="例如：毛孩家長" />
+            <span asp-validation-for="DisplayName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" placeholder="例如：0912345678" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">送出並發送驗證碼</button>
+    </form>
+
+    <hr class="my-4" />
+
+    <form asp-action="ExternalLogin" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="provider" value="Google" />
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <button type="submit" class="btn btn-outline-danger w-100">使用 Google 帳號註冊 / 登入</button>
+    </form>
+
+    <div class="mt-3 text-center">
+        已有帳號？<a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">前往登入</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

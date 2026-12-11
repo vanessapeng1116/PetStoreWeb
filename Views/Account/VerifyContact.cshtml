@@ -1,0 +1,47 @@
+@model PetStoreWeb.Models.VerifyContactViewModel
+@{
+    ViewData["Title"] = "驗證聯絡方式";
+    var channelText = Model.Channel == "Phone" ? "手機簡訊" : "電子郵件";
+}
+
+<div class="container py-4" style="max-width: 480px;">
+    <h2 class="mb-3">輸入驗證碼</h2>
+    <p class="text-muted">
+        我們已透過 <strong>@channelText</strong> 發送 6 位數驗證碼至 <strong>@Model.Destination</strong>（有效期限 10 分鐘）。
+    </p>
+
+    @if (TempData["VerifyStatusMessage"] != null)
+    {
+        <div class="alert alert-info">@TempData["VerifyStatusMessage"]</div>
+    }
+
+    <form asp-action="VerifyContact" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="Channel" />
+        <input type="hidden" asp-for="Destination" />
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Code" class="form-label"></label>
+            <input asp-for="Code" class="form-control" maxlength="6" placeholder="輸入 6 位數驗證碼" autocomplete="one-time-code" />
+            <span asp-validation-for="Code" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">驗證並完成註冊</button>
+    </form>
+
+    <form asp-action="ResendVerificationCode" method="post" class="mt-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="userId" value="@Model.UserId" />
+        <input type="hidden" name="channel" value="@Model.Channel" />
+        <input type="hidden" name="destination" value="@Model.Destination" />
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <button type="submit" class="btn btn-link w-100">沒有收到驗證碼？重新發送</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

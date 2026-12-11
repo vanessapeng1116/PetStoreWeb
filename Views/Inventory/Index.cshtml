@@ -1,0 +1,70 @@
+@model IEnumerable<PetStoreWeb.Models.Product>
+@{
+    ViewData["Title"] = "庫存與補貨模擬管理";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-1">📦 庫存與補貨通知模擬</h2>
+            <p class="text-muted small mb-0">將缺貨（庫存 0）商品改為大於 0，系統會自動產生補貨通知給已訂閱的會員。</p>
+        </div>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-sm">← 回到選物商城</a>
+    </div>
+
+    @if (TempData["InventoryMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["InventoryMessage"]</div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>對象 / 分類</th>
+                        <th>商品名稱</th>
+                        <th>目前庫存</th>
+                        <th style="width: 260px;">更新庫存</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>#@p.Id</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">@p.PetType</span>
+                                <span class="badge bg-warning text-dark">@p.Category</span>
+                            </td>
+                            <td class="fw-bold">@p.Name</td>
+                            <td>
+                                @if (p.Stock == 0)
+                                {
+                                    <span class="badge bg-danger">缺貨 (0)</span>
+                                }
+                                else if (p.Stock < 10)
+                                {
+                                    <span class="badge bg-warning text-dark">庫存緊張 (@p.Stock)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">@p.Stock 件</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="UpdateStock" method="post" class="d-flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@p.Id" />
+                                    <input type="number" name="newStock" value="@p.Stock" min="0" class="form-control form-control-sm" style="width: 90px;" />
+                                    <button type="submit" class="btn btn-sm btn-primary">更新並通知</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
